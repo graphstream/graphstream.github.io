@@ -54,9 +54,9 @@ is to use the following solution access methods:
 
 - ``getPathLength(Node)`` returns the length of the shortest path from the source to a given node
 - ``getParent(Node)`` and ``getEdgeFromParent(Node)`` are used to get the previous node or edge in the shortest path from the source to a given node
-- ``getPathEdges(Node)``, ``getPathEdgesIterator(Node)``, ``getPathNodes(Node)`` and ``getPathNodesIterator(Node)`` are used to iterate over the shortest paths computed by the algorithm
-- ``getTreeEdges()``, ``getTreeEdgesIterator()`` and ``getTreeLength()`` are used to access the shortest path tree computed by the algorithm
-- ``getAllPathsIterator(Node)`` enumerates all the shortest paths from the source to a given node
+- ``getPathEdges(Node)``, ``getPathEdgesStream(Node)``, ``getPathNodes(Node)`` and ``getPathNodesStream(Node)`` are used to iterate over the shortest paths computed by the algorithm
+- ``getTreeEdges()``, ``getTreeEdgesStream()`` and ``getTreeLength()`` are used to access the shortest path tree computed by the algorithm
+- ``getAllPaths(Node)`` and ``getAllPathsStream(Node)`` enumerate all the shortest paths from the source to a given node
 
 
 ## Usage
@@ -79,7 +79,6 @@ different solution access methods is undefined.
 
 {% highlight java %}
  import java.util.ArrayList;
- import java.util.Iterator;
  import java.util.List;
  
  import org.graphstream.algorithm.Dijkstra;
@@ -124,8 +123,8 @@ different solution access methods is undefined.
 		g.addEdge("DF", "D", "F").setAttribute("length", 15);
 		g.addEdge("EF", "E", "F").setAttribute("length", 6);
 
-		graph.nodes().forEach(n -> n.setAttribute("label", n.getId()));
-		graph.edges().forEach(e -> e.setAttribute("label", "" + (int) e.getNumber("length")));
+		g.nodes().forEach(n -> n.setAttribute("ui.label", n.getId()));
+		g.edges().forEach(e -> e.setAttribute("ui.label", "" + (int) e.getNumber("length")));
 		
 		return g;
 	}
@@ -185,10 +184,8 @@ different solution access methods is undefined.
 					dijkstra.getPathLength(node));
 
 		// Print all the shortest paths between A and F
-		Iterator<Path> pathIterator = dijkstra.getAllPathsIterator(g
-				.getNode("F"));
-		while (pathIterator.hasNext())
-			System.out.println(pathIterator.next());
+		for (Path path : dijkstra.getAllPaths(g.getNode("F")))
+			System.out.println(path);
 
 	}
  }

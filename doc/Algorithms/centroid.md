@@ -26,6 +26,7 @@ computation.
  import java.io.StringReader;
  import java.io.IOException;
   
+ import org.graphstream.algorithm.APSP;
  import org.graphstream.algorithm.Centroid;
  import org.graphstream.graph.Graph;
  import org.graphstream.graph.implementations.DefaultGraph;
@@ -54,7 +55,7 @@ computation.
                 "ae DG D G \n";
  
  	public static void main(String[] args) throws IOException {
- 		Graph graph = new DefaultGraph("Centroid Test";);
+ 		Graph graph = new DefaultGraph("Centroid Test");
  		StringReader reader = new StringReader(my_graph);
  
  		FileSourceDGS source = new FileSourceDGS();
@@ -69,7 +70,7 @@ computation.
  		centroid.init(graph);
  		centroid.compute();
 		graph.nodes().forEach( n -> {
- 			Boolean in = n.getAttribute("centroid");
+ 			Boolean in = n.getAttribute("centroid", Boolean.class);
  
  			System.out.printf("%s is%s in the centroid.\n", n.getId(), in ? ""
  					: " not");

@@ -53,7 +53,7 @@ Secondly, when the weights are computed, one can retrieve paths with the help of
 Retrieving  an ``APSPInfo`` instance from a node is done for instance for a node of id "F",  like this:
 
 {% highlight java %}
-APSPInfo info = graph.getNode("F").getAttribute(APSPInfo.ATTRIBUTE_NAME);
+APSPInfo info = graph.getNode("F").getAttribute(APSPInfo.ATTRIBUTE_NAME, APSPInfo.class);
 {% endhighlight %}
 
 then the shortest path from a "F" to another node (say "A") is given by:
@@ -121,7 +121,7 @@ info.getShortestPathTo("A")
  
  		apsp.compute(); // the method that actually computes shortest paths
  		
- 		APSPInfo info = graph.getNode("F").getAttribute(APSPInfo.ATTRIBUTE_NAME);		
+ 		APSPInfo info = graph.getNode("F").getAttribute(APSPInfo.ATTRIBUTE_NAME, APSPInfo.class);		
  		System.out.println(info.getShortestPathTo("A"));
  	}
  }

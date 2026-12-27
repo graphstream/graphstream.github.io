@@ -44,8 +44,7 @@ public class PrimTest {
 		graph.setAttribute("ui.stylesheet", css);
 		graph.display();
 
-		gen.addEdgeAttribute("weight");
-		gen.setEdgeAttributesRange(1, 100);
+		gen.addEdgeAttribute("weight", 1, 100);
 		gen.addSink(graph);
 		gen.begin();
 		for (int i = 0; i < 100 && gen.nextEvents(); i++)

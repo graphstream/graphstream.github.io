@@ -57,7 +57,7 @@ You can also pass this value directly to the JVM when launching the program:
 java -Dorg.graphstream.ui=swing yourProgram
 ```
 
-The value is a link of the display class to use, so ``swing`` is a shortcut for ``org.graphstream.ui.swing.util.Display``. you can provide your own graph renderers if you wish. There is a ``org.graphstream.ui.swingViewer.GraphRenderer`` interface that you can follow to do this, but this is the matter of another tutorial.
+The value is a link of the display class to use, so ``swing`` is a shortcut for ``org.graphstream.ui.swing.util.Display``. you can provide your own graph renderers if you wish. There is a ``org.graphstream.ui.view.GraphRenderer`` interface that you can follow to do this, but this is the matter of another tutorial.
 
 
 ## The viewer
@@ -309,21 +309,24 @@ This section can be skipped at first if you are only interested in representing 
 
 ### Integrating the viewer in your GUI
 
-In order to integrate the viewer in a Swing GUI, you will need to create the viewer by yourself. The viewer handles a set of views of the graph (this has been done to allow a view for the graph itself, but also views for data or statistics. Actually, only the graph view is available however). Once the viewer is created you can add a view and request that it is not automatically inserted in a window frame (a ``JFrame``). All views, instance of ``View``, inherit from ``JPanel`` and therefore can be embedded in Swing GUIs.
+In order to integrate the viewer in a Swing GUI, you will need to create the viewer by yourself. The viewer handles a set of views of the graph (this has been done to allow a view for the graph itself, but also views for data or statistics. Actually, only the graph view is available however). Once the viewer is created you can add a view and request that it is not automatically inserted in a window frame (a ``JFrame``). With the Swing viewer (``gs-ui-swing``), views are instances of ``ViewPanel``, which inherits from ``JPanel`` and therefore can be embedded in Swing GUIs.
 
 Here is how you do that:
 
 ```java
-import org.graphstream.ui.swingViewer.View;
-import org.graphstream.ui.swingViewer.Viewer;
+import org.graphstream.ui.swing_viewer.SwingViewer;
+import org.graphstream.ui.swing_viewer.ViewPanel;
+import org.graphstream.ui.view.Viewer;
 // ....
 Graph graph = new MultiGraph("embedded");
-Viewer viewer = new Viewer(graph, Viewer.ThreadingModel.GRAPH_IN_ANOTHER_THREAD);
+SwingViewer viewer = new SwingViewer(graph, Viewer.ThreadingModel.GRAPH_IN_ANOTHER_THREAD);
 // ...
-View view = viewer.addDefaultView(false);   // false indicates "no JFrame".
+ViewPanel view = (ViewPanel) viewer.addDefaultView(false);   // false indicates "no JFrame".
 // ...
 myJFrame.add(view);
 ```
+
+With the JavaFX viewer (``gs-ui-javafx``), use ``FxViewer`` instead (package ``org.graphstream.ui.fx_viewer``): its views are ``FxViewPanel`` objects, which are JavaFX ``Pane``s that you add to your scene.
 
 The `Viewer.ThreadingModel.GRAPH_IN_ANOTHER_THREAD` constant informs the viewer that you will continue to use the Java main thread, while the GUI runs in its own thread (The Swing of AWT thread). Be very careful with this, since this means some synchronization will occur between the two threads. We will come back on this topic later.
 
@@ -400,7 +403,7 @@ The first case is the most simple, you work like in most Swing or AWT programs: 
 In this case you have to create the viewer using another threading model :
 
 ```java
-Viewer viewer = new Viewer(graph, Viewer.ThreadingModel.GRAPH_IN_SWING_THREAD)
+SwingViewer viewer = new SwingViewer(graph, Viewer.ThreadingModel.GRAPH_IN_GUI_THREAD);
 ```
 
 We will explain in the next section how to work in parallel with the GUI and allow syncronization between a graph in the Java main thread and the GUI, but here we disable this mechanism, telling the viewer that the graph and the GUI will be handled in the same thread. This is a little faster.

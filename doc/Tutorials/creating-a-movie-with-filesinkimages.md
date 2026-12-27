@@ -30,23 +30,27 @@ can be outputted in the following cases:
 
 The enum ``FileSinkImages.OutputPolicy`` defines all theses cases.
 
-* ``BY_EVENT_OUTPUT``
-* ``BY_ELEMENT_EVENT_OUTPUT``
-* ``BY_ATTRIBUTE_EVENT_OUTPUT``
-* ``BY_NODE_EVENT_OUTPUT``
-* ``BY_EDGE_EVENT_OUTPUT``
-* ``BY_GRAPH_EVENT_OUTPUT``
-* ``BY_STEP_OUTPUT``
-* ``BY_NODE_ADDED_REMOVED_OUTPUT``
-* ``BY_EDGE_ADDED_REMOVED_OUTPUT``
-* ``BY_NODE_ATTRIBUTE_OUTPUT``
-* ``BY_EDGE_ATTRIBUTE_OUTPUT``
-* ``BY_GRAPH_ATTRIBUTE_OUTPUT``
+* ``BY_EVENT``
+* ``BY_ELEMENT_EVENT``
+* ``BY_ATTRIBUTE_EVENT``
+* ``BY_NODE_EVENT``
+* ``BY_EDGE_EVENT``
+* ``BY_GRAPH_EVENT``
+* ``BY_STEP``
+* ``BY_NODE_ADDED_REMOVED``
+* ``BY_EDGE_ADDED_REMOVED``
+* ``BY_NODE_ATTRIBUTE``
+* ``BY_EDGE_ATTRIBUTE``
+* ``BY_GRAPH_ATTRIBUTE``
+* ``BY_LAYOUT_STEP``
+* ``BY_NODE_MOVED``
+* ``ON_RUNNER``
+* ``NONE``
 
 The corresponding code is:
 
 ```java
-  OutputPolicy outputPolicy = OutputPolicy.BY_STEP_OUTPUT;
+  OutputPolicy outputPolicy = OutputPolicy.BY_STEP;
 ```
 
 
@@ -62,7 +66,7 @@ Three things have to be defined:
 Type of images can be *png* or *jpeg*. Types are contained if the enum
 ``FileSinkImages.OutputType``.
 
-The enum ``FileSinkImages.Resolutions`` contains classic resolution:
+The enum ``Resolutions`` (package ``org.graphstream.stream.file.images``) contains classic resolutions:
 
 * ``QVGA, 320x240``
 * ``CGA, 320x200``
@@ -89,26 +93,38 @@ The enum ``FileSinkImages.Resolutions`` contains classic resolution:
 * ``QSXGA, 2560x2048``
 
 but it is possible to define a custom resolution with
-``FileSinkImages.CustomResolution``.
+``new CustomResolution(width, height)`` (same package), or directly with
+``fsi.setResolution(width, height)``.
 
 The corresponding code is:
 
 ```java
- String prefix = "prefix\_";
+ String prefix = "prefix_";
  OutputType type = OutputType.PNG;
  Resolution resolution = Resolutions.HD720;
 ```
+
+The prefix is given when the output starts, with ``fsi.begin(prefix)``.
 
 
 Create the ``FileSinkImages`` object
 -------------------------------------------------------------------------------
 
-This is easily done with the following code :
+Since GraphStream 2.0, ``FileSinkImages`` is abstract: images are drawn by
+the renderer of a viewer module, ``gs-ui-swing`` or ``gs-ui-javafx``, which
+must be on the classpath. Select it with the ``org.graphstream.ui`` system
+property, then create the sink with ``createDefault()``:
 
 ```java
- FileSinkImages fsi = new FileSinkImages(
-	prefix, type, resolution, outputPolicy );
+ System.setProperty("org.graphstream.ui", "swing"); // or "javafx"
+
+ FileSinkImages fsi = FileSinkImages.createDefault();
+ fsi.setOutputType(type);
+ fsi.setResolution(resolution);
+ fsi.setOutputPolicy(outputPolicy);
 ```
+
+``createDefault()`` returns ``null`` if no viewer module is selected.
 
 
 Choosing a source
@@ -175,10 +191,10 @@ Optionally, enable high quality rendering
 Like in the GraphStream viewer, it is possible to enable an high quality
 rendering.
 
-This is done by calling ``setHighQuality()`` method :
+This is done with the ``setQuality()`` method (``LOW``, ``MEDIUM`` or ``HIGH``):
 
 ```java
- fsi.setHighQuality();
+ fsi.setQuality(Quality.HIGH);
 ```
 
 
@@ -186,11 +202,12 @@ Optionally, add a logo
 -------------------------------------------------------------------------------
 
 Sometimes, it could be usefull to add a logo on your movie. The sink provides
-an easy way to add a logo-image on outputted images. Only pathname of the logo
-and coordinate on outputted images are needed :
+an easy way to add a logo-image on outputted images, with a filter. Only
+pathname of the logo and coordinate on outputted images are needed:
 
 ```java
- fsi.addLogo( "path/to/logo", x, y );
+ // org.graphstream.stream.file.images.filters.AddLogoFilter
+ fsi.addFilter(new AddLogoFilter("path/to/logo.png", x, y));
 ```
 
 
@@ -200,12 +217,15 @@ Complete example
 ```java
  // FileSinkImages arguments
  
- OutputPolicy outputPolicy = OutputPolicy.BY_STEP_OUTPUT;
- String prefix = "prefix\_";
+ OutputPolicy outputPolicy = OutputPolicy.BY_STEP;
+ String prefix = "prefix_";
  OutputType type = OutputType.PNG;
  Resolution resolution = Resolutions.HD720;
  
- FileSinkImages fsi = new FileSinkImages( type, resolution );
+ System.setProperty("org.graphstream.ui", "swing");
+ FileSinkImages fsi = FileSinkImages.createDefault();
+ fsi.setOutputType(type);
+ fsi.setResolution(resolution);
  
  // Create the source
  
@@ -220,8 +240,8 @@ Complete example
  
  fsi.setOutputPolicy( outputPolicy );
  fsi.setLayoutPolicy( LayoutPolicy.COMPUTED_FULLY_AT_NEW_IMAGE );
- fsi.setHighQuality();
- fsi.addLogo( "path/to/logo", x, y );
+ fsi.setQuality(Quality.HIGH);
+ fsi.addFilter(new AddLogoFilter("path/to/logo.png", x, y));
   
  // Images production
  
@@ -250,7 +270,7 @@ The following bash script compils all images prefix by ``$PREFIX`` and ended by
  EXT=png
  OPT="vcodec=mpeg4:vqscale=2:vhq:v4mv:trell:autoaspect"
  FPS=15
- PREFIX="prefix\_"
+ PREFIX="prefix_"
  OUTPUT="graphstream-movie.avi"
  
  mencoder "mf://$PREFIX*.$EXT" -mf fps=$FPS:type=$EXT -ovc lavc -lavcopts $OPT -o $OUTPUT -nosound -vf scale
@@ -260,12 +280,16 @@ The following bash script compils all images prefix by ``$PREFIX`` and ended by
 Make a single screenshot
 -------------------------------------------------------------------------------
 
-The ``writeAll(String)`` method of the sink can be used to make single screenshot
+The ``writeAll(Graph, String)`` method of the sink can be used to make single screenshot
 of the graph:
 
 ```java
+ System.setProperty("org.graphstream.ui", "swing");
+
  DefaultGraph g = new DefaultGraph("my beautiful graph");
- FileSinkImages pic = new FileSinkImages(OutputType.PNG, Resolutions.VGA);
+ FileSinkImages pic = FileSinkImages.createDefault();
+ pic.setOutputType(OutputType.PNG);
+ pic.setResolution(Resolutions.VGA);
  
  pic.setLayoutPolicy(LayoutPolicy.COMPUTED_FULLY_AT_NEW_IMAGE);
  	
