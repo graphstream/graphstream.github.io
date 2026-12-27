@@ -9,6 +9,15 @@ GraphStream is a Java library that comes with a pre-packaged jar file named `gs-
 
 User interfaces (ui), graph algorithms and other features are packaged in their respective projects/packages. See each individual sub-project for installation details : <https://github.com/graphstream/>.
 
+## Requirements
+
+| GraphStream version | Minimum Java version |
+|---|---|
+| 2.1 and later | Java 11 |
+| 2.0 | Java 8 |
+
+The JavaFX viewer (`gs-ui-javafx`) also needs the [OpenJFX](https://openjfx.io/) libraries, which Maven pulls in automatically as dependencies.
+
 ## Install Major Releases
 
 You can download GraphStream on the [github releases pages](https://github.com/graphstream/gs-core/releases/), or on the website <http://www.graphstream-project.org/download>.
