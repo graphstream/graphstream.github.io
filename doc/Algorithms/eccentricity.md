@@ -26,7 +26,8 @@ computation.
  import java.io.StringReader;
  import java.io.IOException;
   
- import org.graphstream.algorithm.Centroid;
+ import org.graphstream.algorithm.APSP;
+ import org.graphstream.algorithm.Eccentricity;
  import org.graphstream.graph.Graph;
  import org.graphstream.graph.implementations.DefaultGraph;
  import org.graphstream.stream.file.FileSourceDGS;
@@ -70,7 +71,7 @@ computation.
  		eccentricity.compute();
  
 		graph.nodes().forEach( n -> {
- 		 	Boolean in = n.getAttribute("eccentricity");
+ 		 	Boolean in = n.getAttribute("eccentricity", Boolean.class);
  
  			System.out.printf("%s is%s in the eccentricity.\n", n.getId(), in ? ""
  					: " not");

@@ -36,7 +36,7 @@ import org.graphstream.algorithm.Kruskal;
 import org.graphstream.algorithm.generator.DorogovtsevMendesGenerator;
 
 public class KruskalTest {
-	public static void main(String .. args) {
+	public static void main(String... args) {
 		DorogovtsevMendesGenerator gen = new DorogovtsevMendesGenerator();
 		Graph graph = new DefaultGraph("Kruskal Test");
 
@@ -46,8 +46,7 @@ public class KruskalTest {
 	  	graph.setAttribute("ui.stylesheet", css);
 	 	graph.display();
 	 
-	 	gen.addEdgeAttribute("weight");
-	  	gen.setEdgeAttributesRange(1, 100);
+	 	gen.addEdgeAttribute("weight", 1, 100);
 	  	gen.addSink(graph);
 	 	gen.begin();
 	 	for (int i = 0; i < 100 && gen.nextEvents(); i++)
@@ -56,7 +55,7 @@ public class KruskalTest {
 
 	 	Kruskal kruskal = new Kruskal("ui.class", "intree", "notintree");
 	 
-	 	kruskal.init(g);
+	 	kruskal.init(graph);
 	 	kruskal.compute();
 	}
 }

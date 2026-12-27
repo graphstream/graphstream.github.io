@@ -109,27 +109,25 @@ And you can get rid of all attributes of an element using:
     n.clearAttributes();
 ```
 
-You can get a list of all the attribute keys using ``getEachAttributeKey``:
+You can get all the attribute keys as a stream using ``attributeKeys()``:
 
 ```java
-    for(String key:n.getEachAttributeKey) {
+    n.attributeKeys().forEach(key -> {
+        Object value = n.getAttribute(key);
+        ...
+    });
+```
+
+You can also collect them first, for example to use a classic loop:
+
+```java
+    List<String> keys = n.attributeKeys().collect(Collectors.toList());
+
+    for(String key : keys) {
         Object value = n.getAttribute(key);
         ...
     }
 ```
-
-You can also use an iterator for this:
-
-```java
-    Iterator<String> i = n.getAttributeKeyIterator();
-
-    while(i.hasNext()) {
-        Object value = n.getAttribute(i.next());
-        ...
-    }
-```
-
-Although you will probably prefer the previous method.
 
 
 ## The return type of ``getAttribute``

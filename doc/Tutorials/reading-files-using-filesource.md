@@ -133,7 +133,22 @@ public class TutorialFileSource {
 	public static void main(String ... args) {
 		String filePath = "...";
 		Graph g = new DefaultGraph("g");
-		FileSource fs = FileSourceFactory.sourceFor(filePath);
+		FileSource fs;
+
+		// sourceFor() reads the beginning of the file to guess its format.
+		// It throws IOException if the file cannot be read, and returns
+		// null if the format is not recognized.
+		try {
+			fs = FileSourceFactory.sourceFor(filePath);
+		} catch( IOException e) {
+			e.printStackTrace();
+			return;
+		}
+
+		if (fs == null) {
+			System.err.println("Unknown file format: " + filePath);
+			return;
+		}
 
 		fs.addSink(g);
 
@@ -154,6 +169,9 @@ public class TutorialFileSource {
 		} finally {
 			fs.removeSink(g);
 		}
+
+		System.setProperty("org.graphstream.ui", "swing");
+		g.display();
 	}
 }
 ```
