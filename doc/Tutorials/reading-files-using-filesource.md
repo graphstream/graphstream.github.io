@@ -118,6 +118,38 @@ FileSource fs = FileSourceFactory.sourceFor("path/to/my/file");
 ```
 
 
+## Character encoding
+
+Since GraphStream 2.1, text files are always read and written in **UTF-8**,
+whatever the default charset of the JVM, when they are given as a file
+path, an URL or a stream. GraphStream 2.0 used the JVM default charset,
+which is UTF-8 since Java 18 but platform dependent before (for example
+windows-1252 on Windows).
+
+To read a file in another encoding, open the ``Reader`` yourself and give
+it to ``readAll(Reader)`` or ``begin(Reader)`` :
+
+```java
+try (Reader r = Files.newBufferedReader(Paths.get("path/to/my/graph"),
+		StandardCharsets.ISO_8859_1)) {
+	fs.readAll(r);
+}
+```
+
+File sinks work the same way: to write in another encoding, give your own
+``Writer`` to ``writeAll(Graph, Writer)`` or ``begin(Writer)`` :
+
+```java
+try (Writer w = Files.newBufferedWriter(Paths.get("path/to/output.dgs"),
+		StandardCharsets.ISO_8859_1)) {
+	new FileSinkDGS().writeAll(g, w);
+}
+```
+
+Note that XML formats (GraphML, GEXF) declare ``encoding="UTF-8"`` in their
+header: write them in UTF-8 only.
+
+
 ##Full example code
 
 ```java
