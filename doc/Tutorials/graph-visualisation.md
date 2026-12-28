@@ -408,6 +408,24 @@ SwingViewer viewer = new SwingViewer(graph, Viewer.ThreadingModel.GRAPH_IN_GUI_T
 
 We will explain in the next section how to work in parallel with the GUI and allow syncronization between a graph in the Java main thread and the GUI, but here we disable this mechanism, telling the viewer that the graph and the GUI will be handled in the same thread. This is a little faster.
 
+In this mode the viewer is directly a sink of your graph: each change is copied to the viewer immediately, in the thread that makes it, while the GUI thread may be drawing the graph at the same time. Therefore, **every modification of the graph must happen in the GUI thread** (the Swing Event Dispatch Thread, or the JavaFX Application Thread). Modifying the graph from another thread, for instance a worker thread or a loop calling ``ViewerPipe.pump()`` (see next section), will sooner or later end with a ``ConcurrentModificationException`` thrown during rendering.
+
+If you need to retrieve viewer events in this mode, pump the viewer pipe from the GUI thread too, for example with a Swing timer:
+
+```java
+SwingViewer viewer = new SwingViewer(graph, Viewer.ThreadingModel.GRAPH_IN_GUI_THREAD);
+viewer.addDefaultView(true);
+
+ViewerPipe fromViewer = viewer.newViewerPipe();
+fromViewer.addViewerListener(myListener);
+fromViewer.addSink(graph);
+
+// pump() is called every 40 ms in the Swing thread
+new javax.swing.Timer(40, e -> fromViewer.pump()).start();
+```
+
+Long computations started from a listener should run in another thread, but only send their results to the graph through the GUI thread (``SwingUtilities.invokeLater()`` or ``Platform.runLater()``). If your program continuously modifies the graph, use ``GRAPH_IN_ANOTHER_THREAD`` instead, as described in the next section, and do all graph modifications from a single thread.
+
 
 ### Simulations and GUI views
 
@@ -431,7 +449,7 @@ Now to close the loop we need some kind of pipe to retrieve the events from the 
 
 ![Diagram 3]({{ site.content_img }}/diagram3.png)
 
-However you will also need to regularly ask this pipe to look if the viewer thread sent some events, this cannot be done automatically easily, so you have the responsibility to do it. This is done by calling the ``ViewerPipe.pump()`` method. A ``ViewerPipe.blockingPump()`` method is also available in the nightly builds.
+However you will also need to regularly ask this pipe to look if the viewer thread sent some events, this cannot be done automatically easily, so you have the responsibility to do it. This is done by calling the ``ViewerPipe.pump()`` method, or ``ViewerPipe.blockingPump()`` that waits for at least one event.
 
 The events coming from the viewer are simple attributes. You could observe your graph for changes occurring on it, looking for these events, but this is not very easy. Therefore, the ``ViewerPipe`` can register listeners of type ``ViewerListener``, and send them events by calling their methods when some event attributes are changed.
 
@@ -471,15 +489,14 @@ public class Clicks implements ViewerListener {
 		// our thread.
 
 		while(loop) {
-			fromViewer.pump(); // or fromViewer.blockingPump(); in the nightly builds
+			fromViewer.pump(); // or fromViewer.blockingPump();
 
 			// here your simulation code.
 
 			// You do not necessarily need to use a loop, this is only an example.
 			// as long as you call pump() before using the graph. pump() is non
 			// blocking.  If you only use the loop to look at event, use blockingPump()
-			// to avoid 100% CPU usage. The blockingPump() method is only available from
-			// the nightly builds.
+			// to avoid 100% CPU usage.
 		}
 	}
 
