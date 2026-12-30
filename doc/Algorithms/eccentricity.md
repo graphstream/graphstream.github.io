@@ -73,7 +73,7 @@ computation.
 		graph.nodes().forEach( n -> {
  		 	Boolean in = n.getAttribute("eccentricity", Boolean.class);
  
- 			System.out.printf("%s is%s in the eccentricity.\n", n.getId(), in ? ""
+ 			System.out.printf("%s is%s in the center.\n", n.getId(), in ? ""
  					: " not");
  		});
  	}
@@ -82,13 +82,13 @@ computation.
 
 Output will be:
 
-	A is not in the centroid
-	B is not in the centroid
-	C is in the centroid
-	D is not in the centroid
-	E is not in the centroid
-	F is not in the centroid
-	G is not in the centroid
+	A is not in the center.
+	B is not in the center.
+	C is in the center.
+	D is not in the center.
+	E is not in the center.
+	F is not in the center.
+	G is not in the center.
 
 
 ## Complexity

@@ -81,13 +81,13 @@ computation.
 
 Output will be:
 
- A is not in the centroid
- B is not in the centroid
- C is not in the centroid
- D is in the centroid
- E is not in the centroid
- F is not in the centroid
- G is not in the centroid
+ A is not in the centroid.
+ B is not in the centroid.
+ C is not in the centroid.
+ D is in the centroid.
+ E is not in the centroid.
+ F is not in the centroid.
+ G is not in the centroid.
 
 
 ## Complexity
